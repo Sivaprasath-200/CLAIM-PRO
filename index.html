@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClaimPro - Claim Processing System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Auth Overlay (Login / Register) -->
+  <div id="auth-overlay" class="auth-overlay hidden">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-icon"><i class="fas fa-file-shield"></i></div>
+        <div>
+          <h1>ClaimPro</h1>
+          <p>Insurance Claims Management</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login">Login</button>
+        <button class="auth-tab" data-auth-tab="register">Register</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <div class="form-group">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" placeholder="adjuster@claimpro.com" required />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+        <button type="button" id="demo-login-btn" class="btn btn-outline btn-block">
+          <i class="fas fa-bolt"></i> Quick Demo Login
+        </button>
+      </form>
+
+      <form id="register-form" class="auth-form hidden">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" id="reg-name" placeholder="Alex Morgan" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Email Address</label>
+          <input type="email" id="reg-email" placeholder="alex@claimpro.com" required />
+        </div>
+        <div class="form-group">
+          <label for="reg-role">Role</label>
+          <select id="reg-role">
+            <option value="Claims Adjuster">Claims Adjuster</option>
+            <option value="Senior Reviewer">Senior Reviewer</option>
+            <option value="Settlement Officer">Settlement Officer</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" placeholder="Create password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div class="app-shell">
+    <!-- Sidebar Backdrop for Mobile -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-logo"><i class="fas fa-file-shield"></i></span>
+          <span class="brand-text">ClaimPro</span>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" aria-label="Close menu">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul class="nav-links">
+          <li>
+            <a href="#dashboard" class="nav-link active" data-section="dashboard">
+              <i class="fas fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#file-claim" class="nav-link" data-section="file-claim">
+              <i class="fas fa-file-circle-plus"></i>
+              <span>File Claim</span>
+            </a>
+          </li>
+          <li>
+            <a href="#claims" class="nav-link" data-section="claims">
+              <i class="fas fa-folder-open"></i>
+              <span>Claim List</span>
+            </a>
+          </li>
+          <li>
+            <a href="#review" class="nav-link" data-section="review">
+              <i class="fas fa-clipboard-check"></i>
+              <span>Review &amp; Approval</span>
+              <span id="nav-review-badge" class="nav-badge">0</span>
+            </a>
+          </li>
+          <li>
+            <a href="#settlement" class="nav-link" data-section="settlement">
+              <i class="fas fa-sack-dollar"></i>
+              <span>Settlement</span>
+            </a>
+          </li>
+          <li>
+            <a href="#documents" class="nav-link" data-section="documents">
+              <i class="fas fa-file-lines"></i>
+              <span>Documents</span>
+            </a>
+          </li>
+          <li>
+            <a href="#reports" class="nav-link" data-section="reports">
+              <i class="fas fa-chart-column"></i>
+              <span>Reports</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="sidebar-avatar">AM</div>
+          <div class="user-info">
+            <div class="user-name" id="sidebar-user-name">Alex Morgan</div>
+            <div class="user-role" id="sidebar-user-role">Claims Adjuster</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm btn-block">
+          <i class="fas fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+      <!-- Top Navigation Bar -->
+      <header class="top-bar">
+        <div class="top-bar-left">
+          <button id="hamburger-btn" class="icon-btn mobile-only" aria-label="Open menu">
+            <i class="fas fa-bars"></i>
+          </button>
+          <h2 id="page-title" class="page-title">Dashboard</h2>
+        </div>
+
+        <div class="top-bar-right">
+          <div class="search-box desktop-only">
+            <i class="fas fa-search"></i>
+            <input type="text" id="global-search" placeholder="Search claims, policies..." />
+          </div>
+
+          <button id="theme-toggle" class="icon-btn" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <i class="fas fa-moon"></i>
+          </button>
+
+          <div class="notification-wrapper">
+            <button id="notif-btn" class="icon-btn" title="Notifications" aria-label="Notifications">
+              <i class="fas fa-bell"></i>
+              <span id="notif-count" class="notif-dot">3</span>
+            </button>
+            <div id="notif-dropdown" class="notif-dropdown hidden">
+              <div class="notif-header">
+                <span>Notifications</span>
+                <button id="clear-notifs" class="text-btn">Clear all</button>
+              </div>
+              <ul id="notif-list" class="notif-list"></ul>
+            </div>
+          </div>
+
+          <button id="quick-file-btn" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> <span class="desktop-only">New Claim</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Sections -->
+      <main class="main-content">
+        <!-- 1. DASHBOARD -->
+        <section id="dashboard" class="page-section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon purple"><i class="fas fa-file-invoice"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Total Claims</span>
+                <h3 id="kpi-total">0</h3>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon amber"><i class="fas fa-hourglass-half"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Pending / Review</span>
+                <h3 id="kpi-pending">0</h3>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon green"><i class="fas fa-circle-check"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Approval Rate</span>
+                <h3 id="kpi-approval">0%</h3>
+              </div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-icon blue"><i class="fas fa-sack-dollar"></i></div>
+              <div class="kpi-body">
+                <span class="kpi-label">Total Settled</span>
+                <h3 id="kpi-settled">$0</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Claims by Status</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="statusChart"></canvas>
+              </div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Claim Amount by Type</h3>
+              </div>
+              <div class="chart-container">
+                <canvas id="typeChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Recent Claims</h3>
+              <button class="text-btn" data-goto="claims">View All <i class="fas fa-arrow-right"></i></button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Claim #</th>
+                    <th>Claimant</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Filed Date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-claims-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. FILE CLAIM (MULTI-STEP) -->
+        <section id="file-claim" class="page-section">
+          <div class="card wizard-card">
+            <div class="card-header">
+              <h3>File a New Insurance Claim</h3>
+              <p class="subtitle">Complete all 3 steps to submit a claim for review.</p>
+            </div>
+
+            <div class="stepper">
+              <div class="step active" data-step="1">
+                <span class="step-num">1</span>
+                <span class="step-label">Policy &amp; Claimant</span>
+              </div>
+              <div class="step-line"></div>
+              <div class="step" data-step="2">
+                <span class="step-num">2</span>
+                <span class="step-label">Incident Details</span>
+              </div>
+              <div class="step-line"></div>
+              <div class="step" data-step="3">
+                <span class="step-num">3</span>
+                <span class="step-label">Documents &amp; Submit</span>
+              </div>
+            </div>
+
+            <form id="claim-wizard-form">
+              <!-- Step 1 -->
+              <div class="wizard-step active" data-wizard-step="1">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="fc-policy">Policy Number *</label>
+                    <input type="text" id="fc-policy" placeholder="e.g. POL-2026-104" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fc-claimant">Claimant Full Name *</label>
+                    <input type="text" id="fc-claimant" placeholder="e.g. John Smith" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fc-email">Claimant Email *</label>
+                    <input type="email" id="fc-email" placeholder="john.smith@example.com" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fc-phone">Phone Number</label>
+                    <input type="tel" id="fc-phone" placeholder="+1 (555) 234-5678" />
+                  </div>
+                </div>
+                <div class="wizard-actions">
+                  <span></span>
+                  <button type="button" class="btn btn-primary" id="wizard-next-1">
+                    Next Step <i class="fas fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="wizard-step" data-wizard-step="2">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="fc-type">Claim Type *</label>
+                    <select id="fc-type" required>
+                      <option value="">Select type...</option>
+                      <option value="Health">Health</option>
+                      <option value="Auto">Auto</option>
+                      <option value="Property">Property</option>
+                      <option value="Life">Life</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="fc-incident-date">Incident Date *</label>
+                    <input type="date" id="fc-incident-date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fc-amount">Estimated Claim Amount ($) *</label>
+                    <input type="number" id="fc-amount" min="1" step="0.01" placeholder="5000" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="fc-location">Incident Location</label>
+                    <input type="text" id="fc-location" placeholder="City, State" />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="fc-description">Incident Description *</label>
+                  <textarea id="fc-description" rows="4" placeholder="Describe what happened in detail..." required></textarea>
+                </div>
+                <div class="wizard-actions">
+                  <button type="button" class="btn btn-outline" id="wizard-prev-2">
+                    <i class="fas fa-arrow-left"></i> Previous
+                  </button>
+                  <button type="button" class="btn btn-primary" id="wizard-next-2">
+                    Next Step <i class="fas fa-arrow-right"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="wizard-step" data-wizard-step="3">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="fc-doc-name">Supporting Document Name</label>
+                    <input type="text" id="fc-doc-name" placeholder="e.g. Hospital_Invoice.pdf" />
+                  </div>
+                  <div class="form-group">
+                    <label for="fc-doc-type">Document Category</label>
+                    <select id="fc-doc-type">
+                      <option value="Medical Report">Medical Report</option>
+                      <option value="Police Report">Police Report</option>
+                      <option value="Repair Estimate">Repair Estimate</option>
+                      <option value="Invoice / Receipt">Invoice / Receipt</option>
+                      <option value="Photo Evidence">Photo Evidence</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="fc-file-input">Attach File (Simulated)</label>
+                  <input type="file" id="fc-file-input" class="file-input" />
+                </div>
+
+                <div class="summary-box">
+                  <h4><i class="fas fa-clipboard-list"></i> Claim Summary</h4>
+                  <div id="wizard-summary" class="summary-grid"></div>
+                </div>
+
+                <div class="wizard-actions">
+                  <button type="button" class="btn btn-outline" id="wizard-prev-3">
+                    <i class="fas fa-arrow-left"></i> Previous
+                  </button>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Submit Claim
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. CLAIM LIST -->
+        <section id="claims" class="page-section">
+          <div class="card">
+            <div class="card-header wrap">
+              <h3>All Claims</h3>
+              <div class="filter-bar">
+                <input type="text" id="filter-search" placeholder="Search claim #, name, policy..." />
+                <select id="filter-status">
+                  <option value="all">All Statuses</option>
+                  <option value="filed">Filed</option>
+                  <option value="under-review">Under Review</option>
+                  <option value="pending">Pending</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="settled">Settled</option>
+                </select>
+                <select id="filter-type">
+                  <option value="all">All Types</option>
+                  <option value="Health">Health</option>
+                  <option value="Auto">Auto</option>
+                  <option value="Property">Property</option>
+                  <option value="Life">Life</option>
+                </select>
+                <input type="date" id="filter-date" title="Filter by filed date" />
+                <button id="reset-filters" class="btn btn-outline btn-sm">Reset</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Claim #</th>
+                    <th>Policy #</th>
+                    <th>Claimant</th>
+                    <th>Type</th>
+                    <th>Amount</th>
+                    <th>Filed Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="claims-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. REVIEW & APPROVAL -->
+        <section id="review" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Claim Review &amp; Approval Queue</h3>
+              <p class="subtitle">Verify documents, assess validity, and approve or reject claims.</p>
+            </div>
+            <div id="review-queue-list" class="review-grid"></div>
+          </div>
+        </section>
+
+        <!-- 5. SETTLEMENT PROCESSING -->
+        <section id="settlement" class="page-section">
+          <div class="card">
+            <div class="card-header">
+              <h3>Settlement Processing</h3>
+              <p class="subtitle">Process approved claims and track payout status.</p>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Claim #</th>
+                    <th>Claimant</th>
+                    <th>Claimed Amount</th>
+                    <th>Settlement Amount</th>
+                    <th>Payment Status</th>
+                    <th>Payment Date</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="settlement-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. DOCUMENT MANAGEMENT -->
+        <section id="documents" class="page-section">
+          <div class="card">
+            <div class="card-header wrap">
+              <h3>Document Management</h3>
+              <button id="open-upload-doc-btn" class="btn btn-primary btn-sm">
+                <i class="fas fa-upload"></i> Upload Document
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Document Name</th>
+                    <th>Claim #</th>
+                    <th>Category</th>
+                    <th>Upload Date</th>
+                    <th>Description</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="documents-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. REPORTS -->
+        <section id="reports" class="page-section">
+          <div class="card">
+            <div class="card-header wrap">
+              <div>
+                <h3>Claims &amp; Settlement Reports</h3>
+                <p class="subtitle">Generate, print, or export claim analytics to CSV.</p>
+              </div>
+              <div class="btn-group">
+                <button id="export-csv-btn" class="btn btn-outline btn-sm">
+                  <i class="fas fa-file-csv"></i> Export CSV
+                </button>
+                <button id="print-report-btn" class="btn btn-primary btn-sm">
+                  <i class="fas fa-print"></i> Print / PDF
+                </button>
+              </div>
+            </div>
+
+            <div id="report-summary-cards" class="kpi-grid"></div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Claim #</th>
+                    <th>Claimant</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Claimed ($)</th>
+                    <th>Settled ($)</th>
+                    <th>Filed Date</th>
+                  </tr>
+                </thead>
+                <tbody id="reports-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Claim Detail Modal -->
+  <div id="detail-modal" class="modal hidden">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3 id="detail-title">Claim Details</h3>
+        <button class="icon-btn modal-close" data-close-modal="detail-modal"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="detail-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Review Decision Modal -->
+  <div id="review-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="review-modal-title">Review Claim</h3>
+        <button class="icon-btn modal-close" data-close-modal="review-modal"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="review-form" class="modal-body">
+        <input type="hidden" id="review-claim-id" />
+        <div class="form-group">
+          <label>Verification Checklist</label>
+          <label class="checkbox-row"><input type="checkbox" required /> Policy is active and covers incident date</label>
+          <label class="checkbox-row"><input type="checkbox" required /> Supporting documents verified</label>
+        </div>
+        <div class="form-group">
+          <label for="review-decision">Decision *</label>
+          <select id="review-decision" required>
+            <option value="approved">Approve Claim</option>
+            <option value="pending">Mark Pending (Needs Info)</option>
+            <option value="rejected">Reject Claim</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="review-comments">Reviewer Comments / Reasoning *</label>
+          <textarea id="review-comments" rows="3" placeholder="Enter review notes..." required></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="review-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Decision</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settlement Modal -->
+  <div id="settlement-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Process Settlement</h3>
+        <button class="icon-btn modal-close" data-close-modal="settlement-modal"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="settlement-form" class="modal-body">
+        <input type="hidden" id="settle-claim-id" />
+        <div class="form-group">
+          <label for="settle-amount">Settlement Amount ($) *</label>
+          <input type="number" id="settle-amount" min="1" step="0.01" required />
+        </div>
+        <div class="form-group">
+          <label for="settle-date">Payment Date *</label>
+          <input type="date" id="settle-date" required />
+        </div>
+        <div class="form-group">
+          <label for="settle-status">Payment Status *</label>
+          <select id="settle-status" required>
+            <option value="Paid">Paid</option>
+            <option value="Processing">Processing</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="settle-notes">Settlement Notes</label>
+          <textarea id="settle-notes" rows="2" placeholder="Bank transfer / check reference..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="settlement-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Settlement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Document Modal -->
+  <div id="upload-doc-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Upload Claim Document</h3>
+        <button class="icon-btn modal-close" data-close-modal="upload-doc-modal"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="upload-doc-form" class="modal-body">
+        <div class="form-group">
+          <label for="doc-claim-select">Select Claim *</label>
+          <select id="doc-claim-select" required></select>
+        </div>
+        <div class="form-group">
+          <label for="doc-name">Document Name *</label>
+          <input type="text" id="doc-name" placeholder="e.g. Repair_Invoice.pdf" required />
+        </div>
+        <div class="form-group">
+          <label for="doc-category">Category *</label>
+          <select id="doc-category" required>
+            <option value="Medical Report">Medical Report</option>
+            <option value="Police Report">Police Report</option>
+            <option value="Repair Estimate">Repair Estimate</option>
+            <option value="Invoice / Receipt">Invoice / Receipt</option>
+            <option value="Photo Evidence">Photo Evidence</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="doc-desc">Description</label>
+          <input type="text" id="doc-desc" placeholder="Brief note about this document" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal="upload-doc-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Upload</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Document Preview Modal -->
+  <div id="doc-preview-modal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="preview-doc-title">Document Preview</h3>
+        <button class="icon-btn modal-close" data-close-modal="doc-preview-modal"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="preview-doc-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
